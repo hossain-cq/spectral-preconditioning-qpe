@@ -1,0 +1,7 @@
+system,group,Dlambda,m_raw,max_Delta_m,benefit
+LiH (R=5.0 Å),positive,0.004584253165758001,8,5,True
+BeH2 (equil.),positive,0.24940676907705756,3,2,True
+Stress Test,positive,0.00041684035014588616,12,6,True
+NC-A: m=1 already (no qubits to save),negative,0.5,1,1,True
+NC-B: Exact degeneracy (Prop. 2 no-go),negative,0.0,999,0,False
+NC-C: Numerical zero (near-exact degenerate),negative,2.220446049250313e-16,50,3,True

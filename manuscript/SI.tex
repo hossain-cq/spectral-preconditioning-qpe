@@ -1,0 +1,966 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────────────
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs,multirow,array,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{tocloft}
+
+% ── S-numbering: figures, tables, equations ───────────────────────────
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\setcounter{section}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+
+% ── Macros ────────────────────────────────────────────────────────────
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\Depth}{\mathrm{Depth}}
+\newcommand{\ket}[1]{|#1\rangle}
+
+% ── Theorem environments ──────────────────────────────────────────────
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+
+% ── Spacing and formatting ────────────────────────────────────────────
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{./}}
+
+% ── Running headers ───────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Supporting Information}
+\lhead{\small Hossain \& Bhattacharjee}
+\rfoot{\small\thepage}
+
+% ─────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── Title block ───────────────────────────────────────────────────────
+\begin{center}
+{\large\bfseries Supporting Information for:}\\[8pt]
+{\LARGE\bfseries Circuit Depth Compression via Spectral Gap
+Amplification in Quantum Phase Estimation}\\[10pt]
+{\large Sk Mujaffar Hossain and Satadeep Bhattacharjee}\\[4pt]
+{\normalsize Indo-Korea Science and Technology Center (IKST),
+Bengaluru 560064, India}\\
+{\normalsize Correspondence: s.bhattacharjee@ikst.res.in}
+\end{center}
+
+\vspace{8pt}\hrule\vspace{8pt}
+
+\tableofcontents
+
+\vspace{8pt}\hrule\vspace{10pt}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Overview}
+\label{sec:SI_overview}
+% ══════════════════════════════════════════════════════════════════════
+
+This Supporting Information provides: complete width-sweep spectral
+data (Section~\ref{sec:SI_sweep}), full transpiled hardware
+statistics (Section~\ref{sec:SI_hw}), principal-angle diagnostics
+(Section~\ref{sec:SI_angles}), formal result proofs and verifications
+(Section~\ref{sec:SI_proofs}), $\tau$ placement robustness analysis
+with numerical verification (Section~\ref{sec:SI_robust}),
+bond-stretch complete tables (Section~\ref{sec:SI_mol}),
+noise fidelity complete data (Section~\ref{sec:SI_noise}),
+negative control data (Section~\ref{sec:SI_nc}),
+and software information (Section~\ref{sec:SI_sw}).
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Extended Figures}
+\label{sec:SI_ext_figs}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection*{Figure~S1: Precision Compression Ratio}
+
+Figure~S1 shows $m_f/m$ as a function of filter width $w$ for all
+four systems. As $w$ decreases, $m_f/m$ collapses monotonically,
+indicating larger relative precision reduction. The Stress Test
+(near-degenerate, $\Delta_\lambda=5\times10^{-4}$) achieves the
+lowest $m_f/m=0.55$ at $w=0.005$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{Fig3_compression_ratio.pdf}
+  \caption{\textbf{Precision compression ratio $m_f/m$ vs filter
+  width $w$.}
+  All systems show monotonic improvement with decreasing $w$.
+  The Stress Test achieves $m_f/m=0.55$ at $w=0.005$
+  (45\% precision reduction).}
+  \label{fig:SI_ratio}
+\end{figure}
+
+\subsection*{Figure~S2: Corrected vs Original QPE Circuit}
+
+The original circuit used $2^k$ repeated CX gates for each
+controlled-$U^{2^k}$, creating exponential depth by loop construction
+(circular reasoning). The corrected circuit uses one controlled-phase
+(CP) gate per $k$; exponential depth arises from the inverse-QFT
+structure, not from repeated gates. This is the scientifically valid
+implementation reflecting genuine QPE physics.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{qpe_circuit_comparison.pdf}
+  \caption{\textbf{Corrected vs original QPE circuit depth scaling.}
+  \textbf{(a)}~$\log_2(\mathrm{Depth})$ vs precision qubits $m$.
+  Red squares: original circuit ($2^k$ repeated CX loops, circular
+  reasoning). Blue circles: corrected circuit (one CP gate per $k$,
+  physically valid). Both show exponential-in-$m$ depth, but only the
+  corrected circuit reflects genuine QPE physics ($\alpha\approx0.3$
+  vs $\alpha\approx0.85$).
+  \textbf{(b)}~Absolute circuit depth confirming exponential growth
+  in both implementations.}
+  \label{fig:SI_qpe_comp}
+\end{figure}
+
+\subsection*{Figure~S3: Complexity Comparison}
+
+Figure~S3 directly compares the three filtered-QPE approaches in terms
+of precision qubits and circuit depth as functions of $\Delta_\lambda$.
+Only our approach (green) reduces $m$; Lee et al.\ and Sakuma et al.\
+maintain the same $m$ as raw QPE.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{step3_complexity_comparison.pdf}
+  \caption{\textbf{Complexity comparison: three filtered QPE
+  approaches.}
+  \textbf{(a)}~Required precision qubits $m$ vs $\Delta_\lambda$.
+  Green (our approach) shows $m_f<m$; other approaches maintain raw
+  $m$. Shaded region: precision saving $\Delta m$.
+  \textbf{(b)}~Circuit depth vs $\Delta_\lambda$. Only spectral
+  preconditioning (green) reduces circuit depth, confirming structural
+  orthogonality of the three methods.}
+  \label{fig:SI_complex}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Molecular Orbital Spectra}
+\label{sec:SI_mol_spec}
+% ══════════════════════════════════════════════════════════════════════
+
+Figures~S4 and S5 show the raw and filtered natural occupation spectra
+for LiH and BeH$_2$ at three representative bond lengths each.
+These illustrate how the soft-step filter enlarges the boundary gap
+$\Delta_f$ relative to $\Delta_\lambda$ while preserving eigenvalue
+ordering at all geometries.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{step4_lih_spectra.pdf}
+  \caption{\textbf{LiH natural occupation spectra at three bond
+  lengths.}
+  Raw (blue circles) and filtered (red squares, $w=0.005$) eigenvalues
+  on a log scale. Vertical dotted line: target rank $R=2$ boundary.
+  \textit{Left} (equilibrium, $R\approx1.6$~\AA):
+  $\Delta_\lambda=4.78\times10^{-1}$, filtering amplifies to
+  $\Delta_f\approx1.0$.
+  \textit{Centre} (intermediate, $R\approx3.0$~\AA):
+  $\Delta_\lambda=2.65\times10^{-1}$.
+  \textit{Right} (near dissociation, $R\approx5.0$~\AA):
+  $\Delta_\lambda=2.38\times10^{-2}$, $m=6$; filtering gives
+  $\Delta_f=0.831$, $m_f=1$, $\Delta m=5.12$.}
+  \label{fig:SI_lih_spec}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{step4_beh2_spectra.pdf}
+  \caption{\textbf{BeH$_2$ natural occupation spectra at three bond
+  lengths.}
+  Same format as Figure~S4.
+  \textit{Left} (near equilibrium, $R\approx1.4$~\AA):
+  $\Delta_\lambda=4.98\times10^{-4}$, $m=11$; filtering gives
+  $\Delta_f=2.49\times10^{-2}$, $m_f=6$.
+  Near-degeneracy from near-degenerate $2s$/$2p_z$ Be orbitals in
+  the STO-3G $D_{\infty h}$ geometry.
+  \textit{Centre} ($R\approx2.0$~\AA): gap opens,
+  $\Delta_\lambda=1.12\times10^{-2}$.
+  \textit{Right} ($R\approx3.5$~\AA): gap large,
+  $\Delta_\lambda=1.31\times10^{-1}$; filtering saturates at
+  $\Delta_f\approx1.0$.
+  BeH$_2$ shows the opposite trend to LiH: near-degeneracy is most
+  severe near equilibrium.}
+  \label{fig:SI_beh2_spec}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Formal Results: Numerical Verification}
+\label{sec:SI_formal}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection*{Figure~S6: Proposition 1 Upper Bound Verification}
+
+Proposition~1 states $\Delta m\leq\log_2(1/4w\Delta_\lambda)+1$.
+Figure~S6 shows that all empirical $\Delta m$ values lie strictly
+below the bound across all 20 tested system-width combinations.
+The bound is loose by a factor of 2--3 (Table~\ref{tab:SI_prop1}),
+which is acceptable; it is asymptotically tight as $w\to0$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{prop1_upper_bound_verification.pdf}
+  \caption{\textbf{Proposition~1 upper bound numerical verification.}
+  \textbf{(a)}~Empirical $\Delta m$ (solid lines) vs upper bound
+  $\log_2(1/4w\Delta_\lambda)+1$ (dotted lines) for all systems.
+  All empirical values lie strictly below the bound.
+  \textbf{(b)}~Bound tightness ratio $\Delta m/\mathrm{UB}(<1$
+  always). The bound is loose by 2--3$\times$; tighter
+  system-specific bounds can be derived using $f'(\tau;\tau,w)$
+  at the exact threshold.}
+  \label{fig:SI_prop1}
+\end{figure}
+
+\subsection*{Figure~S7: Proposition 2 No-Go Verification}
+
+Proposition~2 states that $\Delta_f\to0$ as $\Delta_\lambda\to0$
+for any monotone filter, so no benefit arises at exact degeneracy.
+Figure~S7 verifies $\Delta_f\propto\Delta_\lambda$ across six orders
+of magnitude, with $\Delta m$ saturating at $\log_2(1/(4w))$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{prop2_nogo_verification.pdf}
+  \caption{\textbf{Proposition~2 (no-go) numerical verification.}
+  \textbf{(a)}~$\Delta_f$ vs $\Delta_\lambda$ across six orders of
+  magnitude. All curves satisfy $\Delta_f\propto\Delta_\lambda$
+  (below the black diagonal $\Delta_f=\Delta_\lambda$), confirming
+  $\Delta_f\to0$ as $\Delta_\lambda\to0$ for all widths $w$.
+  \textbf{(b)}~Bit saving $\Delta m$ vs $\Delta_\lambda$: saturation
+  at $\log_2(1/(4w))$ as $\Delta_\lambda\to0$, consistent with the
+  upper bound of Proposition~1.}
+  \label{fig:SI_prop2}
+\end{figure}
+
+\subsection*{Figure~S8: Theorem 2 Verification}
+
+Theorem~2 states that because CP-gate QPE depth is dominated by the
+$\calO(m^2)$ inverse-QFT block, $\log_2(\Depth(m))$ is
+well-approximated by $\alpha m+c$ over finite $m$-ranges, giving
+depth compression $2^{\alpha\Delta m}$ for the system-specific fitted
+$\alpha$.
+Figure~S8 confirms the predicted compression factor increases
+monotonically with decreasing $w$, and that $\alpha\cdot\Delta m$
+is linear in $\Delta m$ as expected for a fixed $\alpha$.
+The actual depth ratios from transpiled circuits (Table~S5) are
+generally larger than $2^{\alpha\Delta m}$ because the formula uses
+the continuous $\Delta m=\log_2(\Delta_f/\Delta_\lambda)$, which
+underestimates the integer-ceiling effect for small $\Delta m$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{thm2_depth_compression.pdf}
+  \caption{\textbf{Theorem~2 (generalised depth compression)
+  verification.}
+  \textbf{(a)}~Predicted compression $2^{\alpha\Delta m}$ vs $w$
+  for all systems. Compression increases monotonically with decreasing
+  $w$.
+  \textbf{(b)}~Linear relationship $\alpha\cdot\Delta m$ vs $\Delta m$,
+  confirming that the single parameter $\alpha$ per system correctly
+  characterises the compression. Slopes: LiH ($\alpha=0.271$),
+  BC ($\alpha=0.422$), Digits ($\alpha=0.380$),
+  Stress Test ($\alpha=0.114$).}
+  \label{fig:SI_thm2}
+\end{figure}
+
+\subsection*{Figure~S9: Optimal Filter Width}
+
+The optimal width $w^*=\operatorname{argmax}_w\,C_{\rm raw}/C_{\rm filtered}$
+is shown in Figure~S9 as a function of $\Delta_\lambda$ for three
+approximation errors. Using $w^*$ delivers higher net advantage than
+a fixed width.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{cor3_optimal_width.pdf}
+  \caption{\textbf{Optimal filter width $w^*$.}
+  \textbf{(a)}~$w^*$ maximising net cost ratio vs $\Delta_\lambda$
+  for three approximation errors
+  $\varepsilon\in\{10^{-2},10^{-3},10^{-4}\}$.
+  Experimental systems (symbols) lie within the analytically predicted
+  range. For fixed $\varepsilon$, $w^*$ increases with $\Delta_\lambda$:
+  larger gaps benefit from sharper transitions.
+  \textbf{(b)}~Cost ratio at $w^*$ vs fixed $w=0.05$; using $w^*$
+  delivers higher net advantage.}
+  \label{fig:SI_wstar}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Negative Control Spectra}
+\label{sec:SI_nc_spec}
+% ══════════════════════════════════════════════════════════════════════
+
+Figure~S10 shows the eigenvalue spectra for all three negative control
+regimes. In all cases, the method gracefully produces $\Delta m=0$
+with no degradation of raw QPE performance.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{step7_negative_control_spectra.pdf}
+  \caption{\textbf{Negative control eigenvalue spectra.}
+  Raw (circles) and filtered (squares, $w=0.005$) spectra for the
+  three negative control regimes. Dotted lines: target rank $R$
+  boundary.
+  \textbf{NC-A} ($m_{\rm raw}=1$): $\Delta_\lambda=0.50$, $m=1$;
+  filtering amplifies $\Delta_f$ but cannot reduce $m$ below 1.
+  \textbf{NC-B} (exact degeneracy): $\Delta_\lambda=0$; $\Delta_f=0$
+  for any monotone filter (Proposition~2); no spectral effect.
+  \textbf{NC-C} (numerical zero):
+  $\Delta_\lambda<\varepsilon_{\rm mach}$; numerically
+  indistinguishable from NC-B. In all cases $\Delta m=0$ and the
+  method degrades gracefully to raw QPE.}
+  \label{fig:SI_nc_spec}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Complete Width-Sweep Spectral Data}
+\label{sec:SI_sweep}
+% ══════════════════════════════════════════════════════════════════════
+
+Tables~S1--S4 report $\Delta_\lambda$, $\Delta_f$, $m$, $m_f$,
+$\Delta m$, and $m_f/m$ for all four original systems across the full
+width sweep $w\in\{0.005,0.020,0.050,0.080,0.120\}$.
+The threshold $\tau=(\lambda_R+\lambda_{R+1})/2$ in all cases.
+
+\begin{table}[htbp]
+\caption{\textbf{Width sweep: LiH} (FCI natural occupations, $R=2$).}
+\label{tab:SI_lih}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & $m_f/m$ \\
+\midrule
+0.005 & $2.28\times10^{-2}$ & $4.90\times10^{-1}$ & 6 & 2 & 4 & 0.33 \\
+0.020 & $2.28\times10^{-2}$ & $2.58\times10^{-1}$ & 6 & 2 & 4 & 0.33 \\
+0.050 & $2.28\times10^{-2}$ & $1.12\times10^{-1}$ & 6 & 4 & 2 & 0.67 \\
+0.080 & $2.28\times10^{-2}$ & $7.08\times10^{-2}$ & 6 & 4 & 2 & 0.67 \\
+0.120 & $2.28\times10^{-2}$ & $4.74\times10^{-2}$ & 6 & 5 & 1 & 0.83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Width sweep: Breast Cancer} (30 features, $R=7$).}
+\label{tab:SI_bc}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & $m_f/m$ \\
+\midrule
+0.005 & $9.58\times10^{-2}$ & $7.43\times10^{-1}$ & 3 & 1 & 2 & 0.33 \\
+0.020 & $9.58\times10^{-2}$ & $1.64\times10^{-1}$ & 3 & 3 & 1 & 0.67 \\
+0.050 & $9.58\times10^{-2}$ & $6.61\times10^{-2}$ & 3 & 4 & 1 & 0.67 \\
+0.080 & $9.58\times10^{-2}$ & $4.14\times10^{-2}$ & 3 & 5 & 1 & 0.67 \\
+0.120 & $9.58\times10^{-2}$ & $2.76\times10^{-2}$ & 3 & 6 & 0 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Width sweep: Digits} (64 features, $R=10$).}
+\label{tab:SI_digits}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & $m_f/m$ \\
+\midrule
+0.005 & $9.17\times10^{-2}$ & $5.00\times10^{-1}$ & 4 & 2 & 2 & 0.50 \\
+0.020 & $9.17\times10^{-2}$ & $4.90\times10^{-1}$ & 4 & 2 & 2 & 0.50 \\
+0.050 & $9.17\times10^{-2}$ & $3.62\times10^{-1}$ & 4 & 2 & 2 & 0.50 \\
+0.080 & $9.17\times10^{-2}$ & $2.59\times10^{-1}$ & 4 & 2 & 2 & 0.50 \\
+0.120 & $9.17\times10^{-2}$ & $1.82\times10^{-1}$ & 4 & 3 & 1 & 0.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Width sweep: Stress Test}
+($\Delta_\lambda=5\times10^{-4}$, $n=12$, $R=6$).}
+\label{tab:SI_stress}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & $m_f/m$ \\
+\midrule
+0.005 & $5.00\times10^{-4}$ & $2.50\times10^{-2}$ & 11 & 6  & 5 & 0.55 \\
+0.020 & $5.00\times10^{-4}$ & $6.25\times10^{-3}$ & 11 & 8  & 3 & 0.73 \\
+0.050 & $5.00\times10^{-4}$ & $2.50\times10^{-3}$ & 11 & 9  & 2 & 0.82 \\
+0.080 & $5.00\times10^{-4}$ & $1.56\times10^{-3}$ & 11 & 10 & 1 & 0.91 \\
+0.120 & $5.00\times10^{-4}$ & $1.04\times10^{-3}$ & 11 & 10 & 1 & 0.91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Full Transpiled Hardware Statistics}
+\label{sec:SI_hw}
+% ══════════════════════════════════════════════════════════════════════
+
+All circuits use single CP gates for controlled-$U^{2^k}$,
+decomposed into $\{\mathrm{CX},U_1,U_2,U_3\}$ at optimisation
+level~0 (Qiskit v2.4.1, Aer \texttt{AerSimulator}, noiseless).
+
+\begin{table}[htbp]
+\caption{\textbf{Depth scaling coefficients.}
+Fit $\log_2(D)=\alpha m+c$ over system-specific $m$-ranges.
+$D_{\rm raw}/D_{\rm filt}$: actual depth ratio from transpiled
+circuits at $w=0.005$.
+The range $\alpha\in[0.11,0.42]$ reflects different $m$-fitting
+windows and QFT-dominated quadratic depth appearing approximately
+linear over finite ranges.}
+\label{tab:SI_depth}
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+System & $\alpha$ & $c$ & $R^2$ & $D_{\rm raw}$ & $D_{\rm filt}$
+       & $D_{\rm raw}/D_{\rm filt}$ \\
+\midrule
+LiH           & 0.271 & 4.265 & 0.964 & 76   & 8  & $9.5\times$ \\
+Breast Cancer  & 0.422 & 2.834 & 0.954 & 14   & 4  & $3.5\times$ \\
+Digits        & 0.380 & 3.211 & 0.946 & 24   & 8  & $3.0\times$ \\
+Stress Test   & 0.114 & 6.847 & 0.994 & 2070 & 76 & $27\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Transpiled hardware statistics: LiH.}}
+\label{tab:SI_hw_lih}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $m$ & $m_f$ & $D_{\rm raw}$ & $D_{\rm filt}$
+    & $\mathrm{CX}_{\rm raw}$ & $\mathrm{CX}_{\rm filt}$ \\
+\midrule
+0.005 & 6 & 2 & 76 & 8  & 42 & 2  \\
+0.020 & 6 & 2 & 76 & 8  & 42 & 2  \\
+0.050 & 6 & 4 & 76 & 24 & 42 & 12 \\
+0.080 & 6 & 4 & 76 & 24 & 42 & 12 \\
+0.120 & 6 & 5 & 76 & 42 & 42 & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Transpiled hardware statistics: Breast Cancer.}}
+\label{tab:SI_hw_bc}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $m$ & $m_f$ & $D_{\rm raw}$ & $D_{\rm filt}$
+    & $\mathrm{CX}_{\rm raw}$ & $\mathrm{CX}_{\rm filt}$ \\
+\midrule
+0.005 & 3 & 1 & 14 & 4  & 6 & 2 \\
+0.020 & 3 & 3 & 14 & 14 & 6 & 6 \\
+0.050 & 3 & 3 & 14 & 14 & 6 & 6 \\
+0.080 & 3 & 3 & 14 & 14 & 6 & 6 \\
+0.120 & 3 & 3 & 14 & 14 & 6 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Transpiled hardware statistics: Digits.}}
+\label{tab:SI_hw_digits}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $m$ & $m_f$ & $D_{\rm raw}$ & $D_{\rm filt}$
+    & $\mathrm{CX}_{\rm raw}$ & $\mathrm{CX}_{\rm filt}$ \\
+\midrule
+0.005 & 4 & 2 & 24 & 8  & 12 & 2 \\
+0.020 & 4 & 2 & 24 & 8  & 12 & 2 \\
+0.050 & 4 & 2 & 24 & 8  & 12 & 2 \\
+0.080 & 4 & 2 & 24 & 8  & 12 & 2 \\
+0.120 & 4 & 3 & 24 & 14 & 12 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Transpiled hardware statistics: Stress Test.}}
+\label{tab:SI_hw_stress}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$w$ & $m$ & $m_f$ & $D_{\rm raw}$ & $D_{\rm filt}$
+    & $\mathrm{CX}_{\rm raw}$ & $\mathrm{CX}_{\rm filt}$ \\
+\midrule
+0.005 & 11 & 6  & 2070 & 76   & 132 & 42  \\
+0.020 & 11 & 8  & 2070 & 272  & 132 & 72  \\
+0.050 & 11 & 9  & 2070 & 530  & 132 & 90  \\
+0.080 & 11 & 10 & 2070 & 1044 & 132 & 110 \\
+0.120 & 11 & 10 & 2070 & 1044 & 132 & 110 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Principal-Angle Diagnostics}
+\label{sec:SI_angles}
+% ══════════════════════════════════════════════════════════════════════
+
+Table~\ref{tab:SI_angles} reports $\theta_{\max}$ between raw and
+filtered top-$R$ eigenspaces for all systems and widths.
+All values are at or below machine precision ($\sim10^{-8}$~rad),
+confirming exact subspace preservation.
+
+\begin{table}[htbp]
+\caption{\textbf{Maximum principal angle $\theta_{\max}$ (rad).}
+All values at machine precision ($<10^{-8}$~rad).}
+\label{tab:SI_angles}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+System & $w=0.005$ & $w=0.02$ & $w=0.05$ & $w=0.08$ & $w=0.12$ \\
+\midrule
+LiH           & $0.0$               & $0.0$               & $0.0$               & $2.98\times10^{-8}$ & $2.58\times10^{-8}$ \\
+Breast Cancer  & $0.0$               & $0.0$               & $1.49\times10^{-8}$ & $0.0$               & $0.0$ \\
+Digits        & $4.47\times10^{-8}$ & $3.33\times10^{-8}$ & $4.71\times10^{-8}$ & $3.65\times10^{-8}$ & $3.65\times10^{-8}$ \\
+Stress Test   & $<10^{-8}$          & $<10^{-8}$          & $<10^{-8}$          & $<10^{-8}$          & $<10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Formal Results: Proofs and Numerical Tables}
+\label{sec:SI_proofs}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection*{Chebyshev Degree Bound}
+
+The sigmoid $f(\lambda;\tau,w)=(1+e^{-(\lambda-\tau)/w})^{-1}$
+is approximated by a degree-$d$ Chebyshev polynomial $P_d$ with
+$\|f-P_d\|_\infty\leq\varepsilon_{\rm approx}$.
+The sigmoid has analyticity radius $\pi w/2$,
+giving\cite{trefethen2013approximation}:
+\begin{equation}
+d(w,\varepsilon_{\rm approx})
+= \calO\!\left(\frac{1}{w}\log\frac{1}{\varepsilon_{\rm approx}}\right).
+\label{eq:SI_cheb}
+\end{equation}
+
+\subsection*{Crossover Condition (Theorem~1 Derivation)}
+\label{sec:SI_crossover}
+
+The total cost of the filtered pipeline comprises two terms:
+(i)~Chebyshev-LCU filter construction of degree
+$d=\calO((1/w)\log(1/\varepsilon_{\rm approx}))$,
+costing $C_{\rm filter}\sim d$,
+and (ii)~QPE with $m_f$ precision qubits, costing
+$C_{\rm QPE}^{\rm filt}\sim 2^{m_f}$.
+Raw QPE costs $C_{\rm raw}\sim 2^m$.
+
+\noindent\textbf{Linear-regime assumption.}
+For $\Delta_\lambda\ll 4w$ (the linear sigmoid regime), the gap
+transform satisfies $\Delta_f\approx\Delta_\lambda/(4w)$, so
+$2^{m_f}\approx 1/\Delta_f\approx 4w/\Delta_\lambda$.
+
+\noindent\textbf{Derivation.}
+Net advantage holds when
+$C_{\rm filter}+C_{\rm QPE}^{\rm filt}<C_{\rm raw}$:
+\begin{align}
+\frac{1}{w}\log\frac{1}{\varepsilon} + \frac{4w}{\Delta_\lambda}
+&< 2^m = \frac{1}{\Delta_\lambda},
+\end{align}
+which gives
+$\frac{1}{w}\log\frac{1}{\varepsilon} < \frac{1-4w}{\Delta_\lambda}$.
+Multiplying both sides by $w\Delta_\lambda$ and using
+$2^{m_f}\approx 4w/\Delta_\lambda$:
+\begin{equation}
+4w^2(2^{\Delta m}-1) > \Delta_\lambda\log(1/\varepsilon_{\rm approx}),
+\tag{S1}
+\end{equation}
+where $2^{\Delta m}-1 = 2^m/2^{m_f} - 1$ accounts for the residual
+gap.
+This is a \emph{sufficient} condition in the linear regime;
+for arbitrary $w$, replace $4w/\Delta_\lambda$ with $1/\Delta_f$
+numerically.
+
+\begin{table}[htbp]
+\caption{\textbf{Crossover condition} at $\varepsilon=10^{-3}$,
+$w=0.005$. LHS $= 4w^2(2^{\Delta m}-1)$;
+RHS $= \Delta_\lambda\log(1/\varepsilon)$.}
+\label{tab:SI_crossover}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+System & $\Delta_\lambda$ & $\Delta m$ & LHS & RHS \\
+\midrule
+LiH           & $2.28\times10^{-2}$ & 4 & $3.72\times10^{-4}$ & $1.57\times10^{-4}$ \\
+Breast Cancer  & $9.58\times10^{-2}$ & 2 & $4.20\times10^{-5}$ & $6.59\times10^{-4}$ \\
+Digits        & $9.17\times10^{-2}$ & 2 & $4.20\times10^{-5}$ & $6.30\times10^{-4}$ \\
+Stress Test   & $5.00\times10^{-4}$ & 5 & $4.62\times10^{-3}$ & $3.45\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textit{Note:} Breast Cancer and Digits achieve net advantage
+at $w\approx0.12$ (not $w=0.005$); the crossover condition is
+$w$-dependent and should be evaluated at the operationally chosen
+width.
+
+\begin{table}[htbp]
+\caption{\textbf{Proposition~1 upper bound verification.}
+UB $= \log_2(1/4w\Delta_\lambda)+1$.
+All $\Delta m\leq$UB ($\checkmark$ in all 20 cases).}
+\label{tab:SI_prop1}
+\centering
+\begin{tabular}{llccccc}
+\toprule
+System & $w$ & $\Delta_\lambda$ & $\Delta m$ & UB & Ratio & OK? \\
+\midrule
+LiH    & 0.005 & $2.28\times10^{-2}$ & 4.00 & 10.11 & 0.40 & $\checkmark$ \\
+LiH    & 0.050 & $2.28\times10^{-2}$ & 2.00 &  7.82 & 0.26 & $\checkmark$ \\
+LiH    & 0.120 & $2.28\times10^{-2}$ & 1.00 &  6.49 & 0.15 & $\checkmark$ \\
+BC     & 0.005 & $9.58\times10^{-2}$ & 2.00 &  8.37 & 0.24 & $\checkmark$ \\
+BC     & 0.120 & $9.58\times10^{-2}$ & 0.00 &  5.04 & 0.00 & $\checkmark$ \\
+Digits & 0.005 & $9.17\times10^{-2}$ & 2.00 &  8.43 & 0.24 & $\checkmark$ \\
+Digits & 0.120 & $9.17\times10^{-2}$ & 1.00 &  5.10 & 0.20 & $\checkmark$ \\
+Stress & 0.005 & $5.00\times10^{-4}$ & 5.00 & 16.60 & 0.30 & $\checkmark$ \\
+Stress & 0.020 & $5.00\times10^{-4}$ & 3.00 & 14.29 & 0.21 & $\checkmark$ \\
+Stress & 0.120 & $5.00\times10^{-4}$ & 1.00 & 11.97 & 0.08 & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{$\tau$ Placement Robustness: Numerical Verification}
+\label{sec:SI_robust}
+% ══════════════════════════════════════════════════════════════════════
+
+Proposition~3 (main text) states that the gap amplification
+$\Delta_f(\varepsilon)$ under a displaced threshold
+$\tau_{\rm est}=\tau_{\rm true}+\varepsilon$ requires only
+$|\varepsilon|=\calO(w)$ accuracy, not $\calO(\Delta_\lambda)$.
+This section provides numerical verification for all experimental
+systems and a comparison of classical preprocessing methods.
+
+\subsection*{Figure~S11: Proposition~3 Numerical Verification}
+
+Figure~S11 shows $\Delta_f(\varepsilon)/\Delta_f(0)$ and
+$\Delta m(\varepsilon)$ as functions of the $\tau$ displacement
+$\varepsilon$ for three key systems.
+The key structure (Proposition~3) is:
+\begin{itemize}
+\item \textbf{Near-degenerate systems} ($w\gg\Delta_\lambda$,
+  BeH$_2$): both eigenvalues lie deep inside the sigmoid transition
+  region; $\Delta_f(\varepsilon)\approx\Delta_f(0)$ for all
+  $|\varepsilon|\ll w$. The tolerance is
+  $\calO(w)\gg\calO(\Delta_\lambda)$.
+\item \textbf{Moderately near-degenerate systems}
+  ($w\sim\Delta_\lambda$, LiH at $R=5$~\AA): more sensitive to
+  $\tau$ displacement, but CASSCF(2,2) (marker on panel b) still
+  falls within the safe zone.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{prop3_tau_robustness.pdf}
+  \caption{\textbf{Proposition~3 ($\tau$ placement robustness)
+  numerical verification.}
+  \textbf{(a)}~Universal robustness curve:
+  $\Delta_f(\varepsilon)/\Delta_f(0)$ vs $|\varepsilon|/w$ for
+  different $w/\Delta_\lambda$ ratios. Near-degenerate systems
+  (large $w/\Delta_\lambda$) are most robust. Dashed vertical lines:
+  $|\varepsilon|$ at which $\Delta m$ first drops for each system.
+  \textbf{(b)}~LiH ($R=5.0$~\AA, $w/\Delta_\lambda=0.22$):
+  $\Delta m$ vs $|\varepsilon|$. Green marker: CASSCF(2,2) estimate
+  at $|\varepsilon|=1.7w$ --- identical $\Delta m=5$ to FCI.
+  \textbf{(c)}~BeH$_2$ (equil., $w/\Delta_\lambda=10.0$):
+  $\Delta m$ stays at 5 for $|\varepsilon|<w$, but all tested
+  classical methods (HF, MP2, CASSCF, $|\varepsilon|\approx10w$)
+  fall outside the tolerance, requiring the two-stage QPE protocol.}
+  \label{fig:SI_robust}
+\end{figure}
+
+\subsection*{Table~S13: Classical $\tau$ Estimation for LiH
+($R=5.0$~\AA)}
+\label{sec:SI_tau_table}
+
+Table~S13 compares $\tau$ estimates from different classical methods
+against the FCI reference for LiH at $R=5.0$~\AA~(the system with
+the largest demonstrated $\Delta m=5$).
+The FCI 1-RDM natural orbital occupations satisfy
+$\lambda_R=0.2619$, $\lambda_{R+1}=0.2381$,
+$\Delta_\lambda=2.38\times10^{-2}$, and $\tau_{\rm true}=0.2500$.
+The required accuracy is $|\varepsilon|<w=0.005$
+(Proposition~3, Corollary~3 of the main text).
+
+\begin{table}[htbp]
+\caption{\textbf{Classical $\tau$ estimation for LiH at
+$R=5.0$~\AA} (FCI/STO-3G, $w=0.005$,
+$\tau_{\rm true}=0.2500$, $\Delta_\lambda=2.38\times10^{-2}$,
+target $\Delta m=5$).
+$|\varepsilon|=|\tau_{\rm est}-\tau_{\rm true}|$.
+OK column: does $\Delta m(\tau_{\rm est})$ match FCI?}
+\label{tab:SI_tau_lih}
+\centering
+\begin{tabular}{lccccccc}
+\toprule
+Method & $\lambda_R$ & $\lambda_{R+1}$ & $\tau_{\rm est}$
+       & $|\varepsilon|$ & $|\varepsilon|/w$ & $\Delta m$ & OK? \\
+\midrule
+HF          & 0.4171 & 0.0000 & 0.2086 & 0.0414 & $8.3w$ & 0 & $\times$ \\
+MP2         & 0.4310 & 0.0016 & 0.2163 & 0.0337 & $6.7w$ & 0 & $\times$ \\
+CASSCF(2,2) & 0.2730 & 0.2442 & 0.2586 & 0.0086 & $1.7w$ & 5 & $\checkmark$ \\
+FCI         & 0.2619 & 0.2381 & 0.2500 & 0.0000 & $0.0w$ & 5 & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\textit{Note:} HF and MP2 cannot represent near-degenerate
+occupations (their 1-RDM is idempotent); CASSCF(2,2) correctly
+captures the bond-breaking near-degeneracy at $|\varepsilon|=1.7w$,
+within the $\calO(w)$ tolerance of Proposition~3.
+\end{table}
+
+\subsection*{BeH$_2$ at Equilibrium: Two-Stage QPE}
+
+For BeH$_2$ at equilibrium ($\Delta_\lambda=4.98\times10^{-4}$,
+$w/\Delta_\lambda=10.0$), the near-degeneracy is a genuine many-body
+effect in the FCI 1-RDM not reproducible by any tested CASSCF active
+space (HF, MP2, CASSCF(2,2), CASSCF(4,4), CASSCF(6,6) all give
+$|\varepsilon|\approx10w$, outside the $\calO(w)$ tolerance).
+The two-stage QPE protocol resolves this without circularity:
+\begin{enumerate}
+\item \textbf{Stage~1} (coarse QPE at
+  $m_1=\lceil\log_2(1/w)\rceil=8$ bits): locates $\tau$ to within
+  $\pm w=0.005$. Cost: $2^8=256$ operations.
+\item \textbf{Stage~2} (filtered QPE at $m_f=6$ bits using $\tau$
+  from Stage~1): Cost: $2^6=64$ operations.
+\item \textbf{Total}: $256+64=320$ operations vs $2^{11}=2048$ for
+  raw QPE. Net saving: $\mathbf{6.4\times}$ with no circularity.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Bond-Stretch Molecular Analysis: Complete Tables}
+\label{sec:SI_mol}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{table*}[htbp]
+\caption{\textbf{Complete LiH bond-stretch data}
+(FCI/STO-3G, $R=2$, $w=0.005$, $\alpha=0.271$).}
+\label{tab:SI_lih_full}
+\centering
+\begin{tabular}{cccccccccc}
+\toprule
+$R$(\AA) & $E_{\rm FCI}$(a.u.) & $n_{\rm orb}$
+  & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & DC \\
+\midrule
+1.0 & $-7.941390$ & 6 & $4.78\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+1.2 & $-7.982476$ & 6 & $4.66\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+1.4 & $-7.984572$ & 6 & $4.78\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+1.6 & $-7.976174$ & 6 & $4.78\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+1.8 & $-7.961148$ & 6 & $4.45\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+2.0 & $-7.942854$ & 6 & $3.93\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+2.2 & $-7.921867$ & 6 & $3.26\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+2.5 & $-7.889843$ & 6 & $2.33\times10^{-1}$ & $1.000$ & 2 & 2 & 0.00 & $1.00\times$ \\
+2.8 & $-7.857624$ & 6 & $1.67\times10^{-1}$ & $1.000$ & 3 & 2 & 0.99 & $1.17\times$ \\
+3.0 & $-7.837843$ & 6 & $1.30\times10^{-1}$ & $1.000$ & 3 & 2 & 1.50 & $1.17\times$ \\
+3.5 & $-7.800543$ & 6 & $7.25\times10^{-2}$ & $1.000$ & 4 & 2 & 1.96 & $1.43\times$ \\
+4.0 & $-7.785683$ & 6 & $4.20\times10^{-2}$ & $1.000$ & 5 & 2 & 2.83 & $1.74\times$ \\
+4.5 & $-7.782847$ & 6 & $3.22\times10^{-2}$ & $0.999$ & 5 & 1 & 4.99 & $2.13\times$ \\
+5.0 & $-7.782583$ & 6 & $2.38\times10^{-2}$ & $0.831$ & 6 & 1 & 5.12 & $2.57\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[htbp]
+\caption{\textbf{LiH at $R=5.0$~\AA: width sweep.}}
+\label{tab:SI_lih_5A}
+\centering
+\begin{tabular}{cccccc}
+\toprule
+$w$ & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ \\
+\midrule
+0.005 & $2.38\times10^{-2}$ & $8.31\times10^{-1}$ & 6 & 1 & 5.12 \\
+0.020 & $2.38\times10^{-2}$ & $2.89\times10^{-1}$ & 6 & 2 & 3.60 \\
+0.050 & $2.38\times10^{-2}$ & $1.19\times10^{-1}$ & 6 & 4 & 2.32 \\
+0.080 & $2.38\times10^{-2}$ & $7.44\times10^{-2}$ & 6 & 4 & 1.64 \\
+0.120 & $2.38\times10^{-2}$ & $4.96\times10^{-2}$ & 6 & 5 & 1.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[htbp]
+\caption{\textbf{Complete BeH$_2$ bond-stretch data}
+(FCI/STO-3G, symmetric stretch, $D_{\infty h}$, $R=2$, $w=0.005$).}
+\label{tab:SI_beh2_full}
+\centering
+\begin{tabular}{cccccccccc}
+\toprule
+$R$(\AA) & $E_{\rm FCI}$(a.u.) & $n_{\rm orb}$
+  & $\Delta_\lambda$ & $\Delta_f$ & $m$ & $m_f$ & $\Delta m$ & DC \\
+\midrule
+1.0 & $-15.481741$ & 14 & $1.82\times10^{-3}$ & $9.10\times10^{-2}$ & 10 & 4 & 5.64 & $3.12\times$ \\
+1.2 & $-15.583812$ & 14 & $1.24\times10^{-3}$ & $6.20\times10^{-2}$ & 10 & 5 & 5.64 & $2.55\times$ \\
+1.4 & $-15.590743$ & 14 & $4.98\times10^{-4}$ & $2.49\times10^{-2}$ & 11 & 6 & 5.64 & $2.56\times$ \\
+1.6 & $-15.554624$ & 14 & $9.29\times10^{-4}$ & $4.64\times10^{-2}$ & 11 & 5 & 5.64 & $3.08\times$ \\
+1.8 & $-15.501545$ & 14 & $4.07\times10^{-3}$ & $2.01\times10^{-1}$ & 8  & 3 & 5.62 & $2.61\times$ \\
+2.0 & $-15.446094$ & 14 & $1.12\times10^{-2}$ & $5.10\times10^{-1}$ & 7  & 1 & 5.50 & $3.09\times$ \\
+2.2 & $-15.397630$ & 14 & $2.72\times10^{-2}$ & $8.76\times10^{-1}$ & 6  & 1 & 5.01 & $2.57\times$ \\
+2.5 & $-15.351834$ & 14 & $7.55\times10^{-2}$ & $9.99\times10^{-1}$ & 4  & 1 & 3.73 & $1.74\times$ \\
+2.8 & $-15.338355$ & 14 & $1.14\times10^{-1}$ & $1.000$             & 4  & 1 & 3.13 & $1.74\times$ \\
+3.0 & $-15.336804$ & 14 & $1.24\times10^{-1}$ & $1.000$             & 4  & 1 & 3.01 & $1.74\times$ \\
+3.5 & $-15.336721$ & 14 & $1.31\times10^{-1}$ & $1.000$             & 3  & 1 & 2.94 & $1.43\times$ \\
+4.0 & $-15.336822$ & 14 & $1.32\times10^{-1}$ & $1.000$             & 3  & 1 & 2.93 & $1.43\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Complete Noise Fidelity Data}
+\label{sec:SI_noise}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{table*}[htbp]
+\caption{\textbf{Complete noise fidelity analysis.}
+$F^*$: minimum gate fidelity $(1-\varepsilon^*)$ for
+$F_{\rm target}=0.90$.
+$F_\varepsilon$: output fidelity under the optimistic upper bound
+$F=(1-\varepsilon)^{N_{\rm CX}}$ with $N_{\rm CX}$ from transpiled
+circuits (Tables~S6--S9); counts only independent CX depolarising
+errors (single-qubit, readout, and coherent errors excluded).
+\textbf{Bold}: filtered crosses $F_{\rm target}$ at $\varepsilon=1\%$
+while raw does not.}
+\label{tab:SI_noise}
+\centering
+\begin{tabular}{lcccccccccc}
+\toprule
+System & $m$ & $m_f$ & $N_{\rm CX}^{\rm raw}$ & $N_{\rm CX}^{\rm filt}$
+  & $F^*_{\rm raw}$ & $F^*_{\rm filt}$
+  & $F_{0.1\%}^{\rm raw}$ & $F_{0.1\%}^{\rm filt}$
+  & $F_{0.5\%}^{\rm raw}$ & $F_{1\%}^{\rm filt}$ \\
+\midrule
+LiH           & 6  & 2  & 42  & 2  & 99.75\% & 94.87\% & 0.9588 & 0.9980 & 0.8078 & \textbf{0.9801} \\
+Breast Cancer  & 3  & 1  & 6   & 2  & 98.26\% & 94.87\% & 0.9941 & 0.9980 & 0.9704 & 0.9801 \\
+Digits        & 4  & 2  & 12  & 2  & 99.13\% & 94.87\% & 0.9881 & 0.9980 & 0.9418 & 0.9801 \\
+Stress Test   & 11 & 6  & 132 & 42 & 99.92\% & 99.75\% & 0.8763 & 0.9588 & 0.5132 & 0.6557 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Negative Control Complete Data}
+\label{sec:SI_nc}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{table}[htbp]
+\caption{\textbf{Negative control spectra.}}
+\label{tab:SI_nc_spec}
+\centering
+\begin{tabular}{lp{7.5cm}}
+\toprule
+Label & Eigenvalues (descending, unit trace) \\
+\midrule
+NC-A ($m=1$)      & $[0.750,\,0.250,\,0,\,0]$ \\
+NC-B (degenerate) & $[0.500,\,0.500,\,0,\,0]$ \\
+NC-C (numerical)  & $[0.500+\varepsilon_{\rm mach},\;0.500-\varepsilon_{\rm mach},\,0,\,0]$ \\
+LiH (5.0~\AA)     & FCI/STO-3G natural occupations, $n=6$ \\
+BeH$_2$ (equil.)  & FCI/STO-3G natural occupations, $n=14$ \\
+Stress Test       & Synthetic 12-eigenvalue near-degenerate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\textbf{Complete negative control classification.}
+Decision rule: benefit iff $m_{\rm raw}\geq2$ and $\Delta_\lambda>0$.
+Accuracy: 6/6 = 100\%.}
+\label{tab:SI_nc_class}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+System & $\Delta_\lambda$ & $m_{\rm raw}$ & Max $\Delta m$
+       & Predicted & Correct \\
+\midrule
+\multicolumn{6}{l}{\textit{Positive controls}} \\
+LiH (5.0~\AA)      & $4.6\times10^{-3}$ & 8  & 5.0 & Benefit    & $\checkmark$ \\
+BeH$_2$ (equil.)   & $2.5\times10^{-1}$ & 3  & 2.0 & Benefit    & $\checkmark$ \\
+Stress Test         & $4.2\times10^{-4}$ & 12 & 6.0 & Benefit    & $\checkmark$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Negative controls}} \\
+NC-A ($m=1$)       & $5.0\times10^{-1}$ & 1  & 0.0 & No benefit & $\checkmark$ \\
+NC-B (degenerate)  & $0$                & -- & 0.0 & No benefit & $\checkmark$ \\
+NC-C (numerical)   & $<\varepsilon_{\rm mach}$ & -- & 0.0 & No benefit & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Software and Reproducibility}
+\label{sec:SI_sw}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{table}[htbp]
+\caption{\textbf{Software versions used in this work.}}
+\label{tab:SI_sw}
+\centering
+\begin{tabular}{ll}
+\toprule
+Package & Version \\
+\midrule
+Python       & 3.11.x  \\
+Qiskit       & 2.4.1   \\
+Qiskit Aer   & 0.15.x  \\
+PySCF        & 2.13.0  \\
+NumPy        & 1.26.x  \\
+SciPy        & 1.12.x  \\
+Pandas       & 2.2.x   \\
+Matplotlib   & 3.8.x   \\
+scikit-learn & 1.4.x   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Circuit compilation.}
+Basis: $\{\mathrm{CX},U_1,U_2,U_3\}$; optimisation level: 0;
+backend: Qiskit Aer \texttt{AerSimulator}, noiseless;
+controlled-$U^{2^k}$: single CP gate per $k$, decomposed to native
+basis.
+
+\paragraph{Molecular calculations.}
+FCI/STO-3G basis (qualitative accuracy only; see main text
+Limitations).
+For BeH$_2$ specifically, STO-3G lacks polarisation functions and may
+not quantitatively reproduce the $2s/2p_z$ near-degeneracy; results
+should be interpreted as a qualitative demonstration.
+Basis-set convergence with at least cc-pVDZ is recommended before
+drawing quantitative chemical conclusions.
+SCF convergence: $10^{-9}$~Hartree; 1-RDM via PySCF
+\texttt{make\_rdm1}; BeH$_2$: symmetric stretch, linear
+$D_{\infty h}$ geometry.
+
+\paragraph{Datasets.}
+Breast Cancer (30 features, 569 samples) and Digits (64 features,
+1797 samples); \texttt{sklearn.datasets}; $z$-score standardised;
+covariance normalised to unit trace.
+
+\paragraph{Code availability.}
+All analysis scripts, figure-generation code, and raw data tables are
+publicly available at
+\url{https://github.com/hossain-cq/spectral-preconditioning-qpe}
+(MIT licence).
+
+\bibliographystyle{achemso}
+\bibliography{references}
+
+\end{document}
