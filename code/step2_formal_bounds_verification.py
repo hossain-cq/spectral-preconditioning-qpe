@@ -183,7 +183,8 @@ ax.loglog(delta_lam_range, delta_lam_range,
 
 ax.set_xlabel(r'Raw boundary gap $\Delta_\lambda$')
 ax.set_ylabel(r'Amplified gap $\Delta_f$')
-ax.set_title('(a) Proposition 2: No-Go as $\Delta_\lambda \\to 0$\n'
+ax.set_title(r'(a) Proposition 2: No-Go as $\Delta_\lambda \to 0$'
+             '\n'
              r'$\Delta_f \to 0$ with $\Delta_\lambda$ for all $w$')
 ax.legend(fontsize=9, frameon=False)
 ax.grid(True, which='both', alpha=0.3)
